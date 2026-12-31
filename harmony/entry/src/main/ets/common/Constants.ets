@@ -33,6 +33,7 @@ export class EnvNames {
   static readonly DSH_WRAPPER_SERVER_LOG: string = 'DSH_WRAPPER_SERVER_LOG';
   static readonly DSH_WRAPPER_HOST: string = 'DSH_WRAPPER_HOST';
   static readonly DSH_WRAPPER_VERSION: string = 'DSH_WRAPPER_VERSION';
+  static readonly DSH_PERMISSION_MODE: string = 'DSH_PERMISSION_MODE';
   static readonly ARK_HOST_MAILBOX: string = 'ARK_HOST_MAILBOX';
 }
 

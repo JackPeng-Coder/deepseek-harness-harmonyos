@@ -152,7 +152,8 @@ check(!/id: tool-bash\r?\n\s+name: '@deepseek-ai\/dsh-tool-bash'\r?\n\s+disabled
 const shim = readEntry(`${PREFIX}node_modules/node-addon-require-builtin/lib/index.js`).toString('utf8');
 check(shim.includes('require(moduleId)') && !shim.includes('.node'), 'node-addon-require-builtin replaced by JS --expose-internals shim');
 const overlay = readEntry(`${PREFIX}harmony.patch.yml`).toString('utf8');
-check(overlay.includes('default: standard') && overlay.includes('documentsDirectory'), 'HarmonyOS overlay selects standard preset and sandbox Documents directory');
+check(overlay.includes('default: standard') && overlay.includes('documentsDirectory') && overlay.includes('mode: danger-full-access') && overlay.includes('policy: never'),
+  'HarmonyOS overlay selects standard preset, sandbox Documents dir and app-sandbox permission mode');
 const webAppPkg = JSON.parse(readEntry(`${PREFIX}node_modules/@deepseek-ai/dsh-web-app/package.json`).toString('utf8'));
 check(webAppPkg.dependencies?.['@deepseek-ai/dsh-harmonyos-tools'] !== undefined, 'dsh-web-app declares harmonyos tools dependency');
 

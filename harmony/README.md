@@ -31,6 +31,7 @@ DeepSeek Harness 的 Web UI 本身已经具备窄屏布局（抽屉侧边栏、�
 | 禁用不可用的 Shell 工具 | `standard` preset 中 `bash` / `pwsh` 在鸿蒙载荷里被禁用，避免模型调用必然失败的 PTY/子进程能力 |
 | 进程内 `glob` / `grep` | 上游搜索依赖随包的 `ripgrep` 外部二进制。本移植附带 `@deepseek-ai/dsh-harmonyos-tools`（`harmony/plugins/dsh-harmonyos-tools`），用 Node `fs` 实现同名 `glob`、`grep` 工具（跳过 `.git` / `node_modules`，有界遍历与结果上限），无需任何子进程 |
 | 沙箱内默认工作区 | 上游通过 `xdg-user-dir` / PowerShell / osascript 查找系统“文档”目录，这些外部命令在鸿蒙沙箱不可用。overlay 把 `workspace-controller.documentsDirectory` 设为 `$HOME/Documents`，默认工作区落在 `<filesDir>/Documents/deepseek-harness/default-workspace`，完全位于应用沙箱 |
+| 文件权限模式 | 上游 `workspace-write` 通过 bwrap / Landlock 启动器限制文件写入，这些机制在鸿蒙应用沙箱内不可用。overlay 与启动环境把 DSH 权限设为 `danger-full-access` / `approval: never`：**鸿蒙应用沙箱本身**就是隔离边界，文件工具被限制在应用私有目录内（且 Shell 已禁用） |
 | 本机服务安全边界 | 仅监听 `127.0.0.1` 随机端口；`dsh web` 每次启动生成一次性 launch token，Node 宿主入口把它写入沙箱内的 `ready` marker，并对 stdout / `server.log` 中的 token 做脱敏；ArkWeb 打开带 token 的 URL 后，服务端换取 `HttpOnly; SameSite=Strict` Cookie 并 303 跳转到 `./`，地址栏不保留 token |
 | 手机交互 | ArkWeb `KeyboardAvoidMode.RESIZE`（键盘弹出时压缩 WebView，输入框不被遮挡）；系统返回手势优先回退 WebView 历史；`<input type=file>` 通过 `onShowFileSelector` 桥接到系统 `DocumentViewPicker`；非本机 http(s) 主框架跳转交给系统浏览器；`metaViewport` 关闭桌面概览缩放；跟随系统深浅色 |
 | 构建期裁剪 | 从 npm 生产安装的 650 MB 依赖中移除 Windows/macOS 原生包（LibreOffice、CUA、node-pty、sherpa-onnx、sharp、ripgrep 二进制、koffi 等）、source map、类型声明与源码目录，载荷约 **135.0 MB**（13,751 个文件）；HAP 约 **182 MiB** |
@@ -180,7 +181,7 @@ node scripts/verify-hap.mjs
 | Host 冒烟（手机默认 compat） | `node scripts/smoke-node24.mjs`（Node v24.2.0） | **17/17 通过**：ready marker、`ARK_SERVER_READY`、token 不出现在 stdout/server.log、401 拒绝、303 + HttpOnly/SameSite Cookie、Web UI 外壳/入口脚本/5 MB 客户端插件包、DSH profile 与 workspace 存储、manifest |
 | Host 冒烟（JIT 形态） | `node scripts/smoke-node24.mjs --jit` | **17/17 通过**（compat 层在 JIT 下自动跳过，原生 fetch 保持可用） |
 | 手机视口 Web 冒烟 | `node scripts/mobile-web-smoke.mjs`（Node v24.2.0 + Edge，390×844，DPR 2，触摸） | **19/19 通过**：加载/无横向溢出/标题/URL 去 token、添加 API Key、选中模型、侧边栏、文本对话、`write` 工具写文件、进程内 `glob` + `grep` 搜索、Shell 工具已禁用、会话持久化、默认工作区在沙箱内、无页面错误；截图与结果见 `docs/screenshots/` |
-| HarmonyOS 构建 | `hvigorw.bat assembleHap ... --no-daemon` | `BUILD SUCCESSFUL in 38 s 784 ms`，产出未签名 HAP **182.0 MiB**（190,847,352 B，13,700 个 ZIP 条目，SHA-256 `23c325d4f8d67323…`） |
+| HarmonyOS 构建 | `hvigorw.bat assembleHap ... --no-daemon` | `BUILD SUCCESSFUL in 38 s 657 ms`，产出未签名 HAP **182.0 MiB**（190,848,270 B，13,700 个 ZIP 条目，SHA-256 `554fc7e8c2ea695a…`） |
 | HAP 静态检查 | `node scripts/verify-hap.mjs` | **通过**：bundleName、版本、`deviceTypes = ['phone','tablet','2in1']`、无受限 JIT ACL、4 个 arm64 原生库且 `libnode.so` 哈希与锁一致、13,684 个载荷文件、manifest 12 项关键 SHA-256 与 HAP 内文件一致、CUA 置空、PTC 隐藏、standard preset 使用进程内搜索并禁用 Shell、无外来原生二进制 |
 
 移动 Web 冒烟覆盖的真实链路：ArkWeb 等价浏览器打开一次性 token URL → 服务端 303 换取 Cookie → 官方 Web UI 挂载 → 添加 mock API Key → 模型自动选择 → 发送消息 → `write` 写入 `<filesDir>/Documents/deepseek-harness/default-workspace/harmony-note.txt` → 进程内 `glob` 找到该文件 → 进程内 `grep` 命中内容 → 会话写入 `<filesDir>/dsh/sessions/`。结果摘要见 [docs/screenshots/mobile-smoke.json](docs/screenshots/mobile-smoke.json)。

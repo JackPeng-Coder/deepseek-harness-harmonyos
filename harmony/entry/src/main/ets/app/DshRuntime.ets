@@ -71,6 +71,8 @@ export class DshRuntime {
     env[EnvNames.DSH_WRAPPER_SERVER_LOG] = serverLog;
     env[EnvNames.DSH_WRAPPER_HOST] = '127.0.0.1';
     env[EnvNames.DSH_WRAPPER_VERSION] = BuildConfig.APP_VERSION;
+    // bwrap/Landlock cannot run in the app sandbox; HarmonyOS itself confines the process.
+    env[EnvNames.DSH_PERMISSION_MODE] = 'danger-full-access';
     env[EnvNames.ARK_HOST_MAILBOX] = context.filesDir + '/' + Names.MAILBOX_DIR;
     return env;
   }

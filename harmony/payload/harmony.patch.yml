@@ -7,6 +7,10 @@
 # 2. Upstream discovers the user's Documents folder by running `xdg-user-dir` (Linux) or
 #    PowerShell/osascript. Those external commands are unavailable in the sandbox, so the
 #    workspace controller is pointed at the app-private Documents directory under HOME.
+# 3. Upstream confines workspace-write calls through bwrap or a Landlock launcher. Neither can
+#    run inside a HarmonyOS app sandbox (and no shell tools are mounted), so DSH's own OS sandbox
+#    is set to danger-full-access with approval=never: the HarmonyOS application sandbox is the
+#    confinement boundary. File tools stay inside the sandboxed HOME/cwd.
 - id: agent-preset-registry
   config:
     default: standard
@@ -14,3 +18,10 @@
 - id: workspace-controller
   config:
     documentsDirectory: !!js "process.env.DSH_HARMONY_DOCUMENTS_DIR || process.env.HOME + '/Documents'"
+- id: sandbox-policy
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+- id: approval
+  config:
+    policy: never
