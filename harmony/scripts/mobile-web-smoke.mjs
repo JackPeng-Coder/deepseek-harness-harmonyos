@@ -34,18 +34,31 @@ const headful = process.argv.includes('--headful');
 const keep = process.argv.includes('--keep');
 
 async function loadPlaywright() {
-  if (process.env.PLAYWRIGHT_CORE_PATH) return import(pathToFileURL(path.resolve(process.env.PLAYWRIGHT_CORE_PATH)).href);
+  const normalize = (mod) => {
+    const pw = mod.chromium ? mod : (mod.default ?? {});
+    if (!pw.chromium) throw new Error('playwright-core did not export chromium');
+    return pw;
+  };
+  if (process.env.PLAYWRIGHT_CORE_PATH) {
+    return normalize(await import(pathToFileURL(path.resolve(process.env.PLAYWRIGHT_CORE_PATH)).href));
+  }
   try {
     const require = createRequire(import.meta.url);
-    return await import(pathToFileURL(require.resolve('playwright-core')).href);
+    return normalize(await import(pathToFileURL(require.resolve('playwright-core')).href));
   } catch {
     throw new Error('playwright-core not found; run `npm install` in harmony/ or set PLAYWRIGHT_CORE_PATH');
   }
 }
 
 function findBrowser(chromium) {
+  if (process.env.BROWSER_PATH && existsSync(process.env.BROWSER_PATH)) return process.env.BROWSER_PATH;
+  try {
+    const bundled = chromium.executablePath();
+    if (bundled && existsSync(bundled)) return bundled;
+  } catch {
+    // Playwright browser not installed.
+  }
   const candidates = [
-    process.env.BROWSER_PATH,
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -53,14 +66,8 @@ function findBrowser(chromium) {
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ].filter(Boolean);
+  ];
   for (const candidate of candidates) if (existsSync(candidate)) return candidate;
-  try {
-    const bundled = chromium.executablePath();
-    if (bundled && existsSync(bundled)) return bundled;
-  } catch {
-    // Playwright browser not installed.
-  }
   return null;
 }
 
