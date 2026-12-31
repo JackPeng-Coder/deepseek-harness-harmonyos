@@ -163,7 +163,7 @@ check(webAppPkg.dependencies?.['@deepseek-ai/dsh-harmonyos-tools'] !== undefined
 const forbidden = dshNames.filter((n) => {
   const rel = n.slice(PREFIX.length);
   return /\.(exe|dll|dylib|node|so)$/i.test(rel)
-    || /\/(node-pty|@koromix\/koffi-|@img\/sharp-|@vscode\/ripgrep-|sherpa-onnx-win|libreoffice-kit-win|dsh-cua-windows|node-addon-require-builtin-win)/.test(rel);
+    || /\/(node-pty|@koromix\/koffi-|@img\/sharp-|@vscode\/ripgrep-|sherpa-onnx-|libreoffice-kit-|dsh-cua-|node-addon-require-builtin-|node-addon-system-(linux|darwin|win32))/.test(rel);
 });
 check(forbidden.length === 0, 'no foreign native binaries/packages in payload', forbidden.slice(0, 3).join(', '));
 

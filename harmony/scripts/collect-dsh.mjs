@@ -120,13 +120,17 @@ function installDependencies(stageDir) {
 }
 
 const PLATFORM_DIRS = [
-  '@deepseek-ai/libreoffice-kit-win32-x64', '@deepseek-ai/libreoffice-kit-darwin-arm64', '@deepseek-ai/libreoffice-kit-darwin-x64',
-  '@deepseek-ai/dsh-cua-windows', '@deepseek-ai/dsh-cua-macos', '@deepseek-ai/dsh-cua-darwin-arm64', '@deepseek-ai/dsh-cua-darwin-x64',
+  '@deepseek-ai/libreoffice-kit-win32-x64', '@deepseek-ai/libreoffice-kit-win32-arm64',
+  '@deepseek-ai/libreoffice-kit-darwin-arm64', '@deepseek-ai/libreoffice-kit-darwin-x64',
+  '@deepseek-ai/libreoffice-kit-linux-arm64-glibc', '@deepseek-ai/libreoffice-kit-linux-x64-glibc',
+  '@deepseek-ai/libreoffice-kit-linux-arm64-musl', '@deepseek-ai/libreoffice-kit-linux-x64-musl',
+  '@deepseek-ai/dsh-cua-windows', '@deepseek-ai/dsh-cua-macos', '@deepseek-ai/dsh-cua-darwin-arm64', '@deepseek-ai/dsh-cua-darwin-x64', '@deepseek-ai/dsh-cua-linux',
   '@deepseek-ai/node-addon-system-darwin-arm64', '@deepseek-ai/node-addon-system-darwin-x64', '@deepseek-ai/node-addon-system-linux-arm64', '@deepseek-ai/node-addon-system-linux-x64',
   '@img/sharp-win32-x64', '@img/sharp-darwin-arm64', '@img/sharp-darwin-x64', '@img/sharp-linux-arm64', '@img/sharp-linux-x64', '@img/sharp-libvips-linux-arm64', '@img/sharp-libvips-linux-x64',
+  '@img/sharp-linuxmusl-arm64', '@img/sharp-linuxmusl-x64', '@img/sharp-libvips-linuxmusl-arm64', '@img/sharp-libvips-linuxmusl-x64',
   '@vscode/ripgrep-win32-x64', '@vscode/ripgrep-win32-arm64', '@vscode/ripgrep-linux-x64', '@vscode/ripgrep-linux-arm64', '@vscode/ripgrep-darwin-arm64', '@vscode/ripgrep-darwin-x64',
-  '@koromix/koffi-win32-x64', '@koromix/koffi-linux-x64', '@koromix/koffi-linux-arm64', '@koromix/koffi-darwin-arm64', '@koromix/koffi-darwin-x64',
-  'sherpa-onnx-win-x64', 'sherpa-onnx-linux-x64', 'sherpa-onnx-linux-arm64', 'sherpa-onnx-darwin-arm64', 'sherpa-onnx-darwin-x64',
+  '@koromix/koffi-win32-x64', '@koromix/koffi-linux-x64', '@koromix/koffi-linux-arm64', '@koromix/koffi-linux-armhf', '@koromix/koffi-darwin-arm64', '@koromix/koffi-darwin-x64',
+  'sherpa-onnx-win-x64', 'sherpa-onnx-win-arm64', 'sherpa-onnx-linux-x64', 'sherpa-onnx-linux-arm64', 'sherpa-onnx-darwin-arm64', 'sherpa-onnx-darwin-x64',
   'node-addon-require-builtin-win32-x64-msvc', 'node-addon-require-builtin-win32-arm64-msvc', 'node-addon-require-builtin-win32-ia32-msvc',
   'node-addon-require-builtin-linux-x64-gnu', 'node-addon-require-builtin-linux-arm64-gnu', 'node-addon-require-builtin-linux-x64-musl', 'node-addon-require-builtin-linux-arm64-musl',
   'node-addon-require-builtin-darwin-x64', 'node-addon-require-builtin-darwin-arm64',
