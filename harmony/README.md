@@ -1,17 +1,17 @@
 # DeepSeek Harness HarmonyOS（手机优先独立版）
 
-[![harmonyos-hap](https://github.com/JackPeng-Coder/deepseek-harness/actions/workflows/harmonyos.yml/badge.svg?branch=harmonyos)](https://github.com/JackPeng-Coder/deepseek-harness/actions/workflows/harmonyos.yml)
+[![harmonyos-hap](https://github.com/JackPeng-Coder/deepseek-harness-harmonyos/actions/workflows/harmonyos.yml/badge.svg?branch=harmonyos)](https://github.com/JackPeng-Coder/deepseek-harness-harmonyos/actions/workflows/harmonyos.yml)
 
 把 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 移植到 HarmonyOS 的**独立运行版本**：不依赖电脑、不依赖外部服务器、不使用 Electron/Chromium。应用进程内加载真实的 Node.js v24.2.0（`@fellow99/node-bridge` + `@fellow99/node-runtime`），运行完整的 `dsh web` 服务端、Agent 循环、工具与会话持久化，再用系统 **ArkWeb** 同源加载官方 Web UI。
 
 - 上游基线：`deepseek-ai/deepseek-harness` **v0.4.1-alpha.1**，提交 `c66d0951286d8351e85186dc50d660ae2703ba4c`
-- 本仓库 fork：`JackPeng-Coder/deepseek-harness`，分支 **`harmonyos`**（默认分支）
+- 本仓库 fork：`JackPeng-Coder/deepseek-harness-harmonyos`，分支 **`harmonyos`**（默认分支）
 - 目标设备：**phone → tablet → 2in1**（`deviceTypes: ["phone", "tablet", "2in1"]`，ABI `arm64-v8a`）
 - 最低 / 目标 API：HarmonyOS 5.0.5 (17) / 6.1.1 (24)
 - 包名：`io.github.jackpengcoder.deepseekharness`
 - 应用版本：`0.4.1`（`versionCode 401`）
 - 运行形态：默认 `compat`（Node `--jitless --expose-internals` + 纯 JS fetch 垫片），**不申请**受限 ACL `ohos.permission.kernel.ALLOW_WRITABLE_CODE_MEMORY`
-- 发布产物（未签名 HAP，CI 构建）：[harmonyos-v0.4.1 Release](https://github.com/JackPeng-Coder/deepseek-harness/releases/tag/harmonyos-v0.4.1)（约 182 MiB，安装前需用 DevEco 签名）
+- 发布产物（未签名 HAP，CI 构建）：[harmonyos-v0.4.1 Release](https://github.com/JackPeng-Coder/deepseek-harness-harmonyos/releases/tag/harmonyos-v0.4.1)（约 182 MiB，安装前需用 DevEco 签名）
 
 > 这是第三方社区移植，与 DeepSeek AI 上游团队无关。许可证与第三方归属见 [NOTICE.md](NOTICE.md)。
 
