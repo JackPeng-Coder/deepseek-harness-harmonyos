@@ -11,6 +11,7 @@
 - 包名：`io.github.jackpengcoder.deepseekharness`
 - 应用版本：`0.4.1`（`versionCode 401`）
 - 运行形态：默认 `compat`（Node `--jitless --expose-internals` + 纯 JS fetch 垫片），**不申请**受限 ACL `ohos.permission.kernel.ALLOW_WRITABLE_CODE_MEMORY`
+- 发布产物（未签名 HAP，CI 构建）：[harmonyos-v0.4.1 Release](https://github.com/JackPeng-Coder/deepseek-harness/releases/tag/harmonyos-v0.4.1)（约 182 MiB，安装前需用 DevEco 签名）
 
 > 这是第三方社区移植，与 DeepSeek AI 上游团队无关。许可证与第三方归属见 [NOTICE.md](NOTICE.md)。
 
@@ -184,6 +185,7 @@ node scripts/verify-hap.mjs
 | 手机视口 Web 冒烟 | `node scripts/mobile-web-smoke.mjs`（Node v24.2.0 + Edge，390×844，DPR 2，触摸） | **19/19 通过**：加载/无横向溢出/标题/URL 去 token、添加 API Key、选中模型、侧边栏、文本对话、`write` 工具写文件、进程内 `glob` + `grep` 搜索、Shell 工具已禁用、会话持久化、默认工作区在沙箱内、无页面错误；截图与结果见 `docs/screenshots/` |
 | HarmonyOS 构建 | `hvigorw.bat assembleHap ... --no-daemon` | `BUILD SUCCESSFUL in 37 s 369 ms`，产出未签名 HAP **182.0 MiB**（190,846,910 B，13,700 个 ZIP 条目，SHA-256 `d0167f777c83df5f…`） |
 | HAP 静态检查 | `node scripts/verify-hap.mjs` | **通过**：bundleName、版本、`deviceTypes = ['phone','tablet','2in1']`、无受限 JIT ACL、4 个 arm64 原生库且 `libnode.so` 哈希与锁一致、13,684 个载荷文件、manifest 13 项关键 SHA-256 与 HAP 内文件一致、CUA 置空、PTC 隐藏、standard preset 使用进程内搜索并禁用 Shell、JS internals/flock 垫片生效、无外来原生二进制 |
+| GitHub Actions CI | `harmonyos-hap` workflow（ubuntu-24.04，Node 24.22.3，setup-ohos 6.1.1.280） | 全部步骤通过：runtime lock → 完整 npm install/裁剪 → host smoke → 手机视口浏览器 smoke → `hvigorw assembleHap` → `verify-hap` → 上传未签名 HAP；tag `harmonyos-v0.4.1` 自动发布 Release（CI 产物约 182 MiB） |
 
 移动 Web 冒烟覆盖的真实链路：ArkWeb 等价浏览器打开一次性 token URL → 服务端 303 换取 Cookie → 官方 Web UI 挂载 → 添加 mock API Key → 模型自动选择 → 发送消息 → `write` 写入 `<filesDir>/Documents/deepseek-harness/default-workspace/harmony-note.txt` → 进程内 `glob` 找到该文件 → 进程内 `grep` 命中内容 → 会话写入 `<filesDir>/dsh/sessions/`。结果摘要见 [docs/screenshots/mobile-smoke.json](docs/screenshots/mobile-smoke.json)。
 
