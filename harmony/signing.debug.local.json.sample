@@ -1,0 +1,9 @@
+{
+  "certpath": "<path to debug .cer>",
+  "storeFile": "<path to debug .p12>",
+  "profile": "<path to debug .p7b>",
+  "keyAlias": "debugKey",
+  "keyPassword": "<hvigor DecipherUtil AES-GCM ciphertext from DevEco signing config>",
+  "storePassword": "<hvigor DecipherUtil AES-GCM ciphertext from DevEco signing config>",
+  "signAlg": "SHA256withECDSA"
+}

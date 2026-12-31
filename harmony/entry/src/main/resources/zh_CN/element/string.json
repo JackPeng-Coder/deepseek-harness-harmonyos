@@ -1,0 +1,9 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "DeepSeek Harness 鸿蒙独立版（进程内 Node + ArkWeb）" },
+    { "name": "EntryAbility_desc", "value": "DeepSeek Harness 鸿蒙版" },
+    { "name": "EntryAbility_label", "value": "DeepSeek Harness" },
+    { "name": "documents_dir", "value": "当工作区位于“文档”目录时，用于读写项目文件" },
+    { "name": "download_dir", "value": "当工作区位于“下载”目录时，用于读写项目文件" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "0.4.1",
+  "description": "DeepSeek Harness HarmonyOS entry module: ArkWeb UI + in-process Node runtime",
+  "main": "",
+  "author": "JackPeng-Coder",
+  "license": "MIT",
+  "dependencies": {}
+}

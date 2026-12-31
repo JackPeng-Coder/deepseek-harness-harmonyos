@@ -1,0 +1,9 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "DeepSeek Harness HarmonyOS standalone app (in-process Node + ArkWeb)" },
+    { "name": "EntryAbility_desc", "value": "DeepSeek Harness HarmonyOS" },
+    { "name": "EntryAbility_label", "value": "DeepSeek Harness" },
+    { "name": "documents_dir", "value": "Read and write project files when your workspace is under Documents" },
+    { "name": "download_dir", "value": "Read and write project files when your workspace is under Downloads" }
+  ]
+}

@@ -1,0 +1,4 @@
+# CUA (computer use) is not available inside the HarmonyOS app sandbox.
+# The upstream patch inserts platform-gated Windows/macOS providers; replacing it with an
+# empty patch list removes those rows and their native prebuild dependencies from the web profile.
+[]

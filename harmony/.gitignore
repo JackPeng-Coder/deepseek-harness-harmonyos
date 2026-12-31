@@ -1,0 +1,40 @@
+# Generated payload (run scripts/collect-dsh.mjs --apply)
+entry/src/main/resources/resfile/dsh/*
+!entry/src/main/resources/resfile/dsh/README.md
+entry/src/main/resources/resfile/dsh/.collect-stage-*
+
+# The repository-root .gitignore ignores every lib/ directory; keep the port's local plugin and
+# override sources (their runtime copies inside the generated payload stay ignored).
+!plugins/dsh-harmonyos-tools/lib/
+!plugins/dsh-harmonyos-tools/lib/**
+!payload/overrides/node-addon-require-builtin/lib/
+!payload/overrides/node-addon-require-builtin/lib/**
+
+# ohpm dependencies, node tooling and hvigor outputs
+oh_modules/
+entry/oh_modules/
+node_modules/
+.cache/
+entry/build/
+build/
+.hvigor/
+.hvigor-cache/
+local.properties
+oh-package-lock.json5.bak
+
+# Signing material must never be committed
+signing.*.local.json
+*.p12
+*.cer
+*.p7b
+*.csr
+*.keystore
+entry/libs/
+
+# Local IDE and test output
+.idea/
+*.hap
+*.app
+*.har
+dist/
+mobile-screenshots/

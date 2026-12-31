@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-31T04:43:53.869Z",
+  "hostNode": "v24.2.0",
+  "mode": "compat (--jitless --expose-internals)",
+  "viewport": {
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "bodyScrollWidth": 390
+  },
+  "title": "DeepSeek Harness",
+  "finalUrl": "http://127.0.0.1:6279/",
+  "model": "DeepSeek-V4.1-Flash",
+  "mock": {
+    "requests": 6,
+    "firstToolList": [
+      "apply_patch",
+      "ask_user_question",
+      "cordis_inspect",
+      "create_goal",
+      "edit",
+      "get_goal",
+      "glob",
+      "grep",
+      "job_kill",
+      "job_list",
+      "job_output",
+      "list_agents",
+      "list_subagent_models",
+      "plugin_manager",
+      "present",
+      "read",
+      "read_image",
+      "schedule_create",
+      "schedule_edit",
+      "schedule_list",
+      "schedule_view",
+      "send_message",
+      "skill",
+      "subagent",
+      "subagent_fork",
+      "todo_write",
+      "update_goal",
+      "wait_agent",
+      "web_fetch",
+      "web_search",
+      "write"
+    ],
+    "scenarios": [
+      "chat:0",
+      "write:0",
+      "write:1",
+      "search:1",
+      "search:2"
+    ]
+  },
+  "workspaceFile": "<filesDir>/Documents/deepseek-harness/default-workspace/harmony-note.txt",
+  "sessionFiles": 1,
+  "passed": 19,
+  "failed": 0,
+  "consoleErrors": []
+}

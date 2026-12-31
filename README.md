@@ -8,6 +8,8 @@ It is built on an **everything-is-a-plugin** architecture and powered by [Cordis
 
 Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
 
+> **HarmonyOS port:** [DeepSeek Harness HarmonyOS](harmony/README.md) ? standalone, phone-first port (in-process Node.js v24.2.0 + ArkWeb, HAP project in `harmony/`).
+
 ## Developer preview
 
 DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**

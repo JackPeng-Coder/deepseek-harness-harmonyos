@@ -1,0 +1,20 @@
+{
+  "name": "deepseek-harness-harmonyos",
+  "version": "0.4.1",
+  "private": true,
+  "description": "DeepSeek Harness HarmonyOS: standalone, phone-first port (in-process Node v24.2.0 + ArkWeb)",
+  "license": "MIT",
+  "scripts": {
+    "verify:runtime": "node scripts/verify-runtime.mjs",
+    "collect": "node scripts/collect-dsh.mjs --apply",
+    "collect:audit": "node scripts/collect-dsh.mjs",
+    "smoke": "node scripts/smoke-node24.mjs",
+    "smoke:jit": "node scripts/smoke-node24.mjs --jit",
+    "smoke:mobile": "node scripts/mobile-web-smoke.mjs",
+    "verify:hap": "node scripts/verify-hap.mjs",
+    "check:all": "node scripts/verify-runtime.mjs && node scripts/smoke-node24.mjs && node scripts/verify-hap.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.60.0"
+  }
+}

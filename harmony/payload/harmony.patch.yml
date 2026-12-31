@@ -1,0 +1,16 @@
+# HarmonyOS overlay for the `web` profile.
+#
+# 1. The shipped default agent preset is `ptc`, whose `run_code` tool launches a child Node
+#    process for every session. HarmonyOS app sandboxes cannot fork/exec external binaries, so
+#    this port selects the direct-tool `standard` preset instead: the model calls `write`,
+#    `read`, `edit`, `glob`, `grep`, `web_fetch` and other tools in-process.
+# 2. Upstream discovers the user's Documents folder by running `xdg-user-dir` (Linux) or
+#    PowerShell/osascript. Those external commands are unavailable in the sandbox, so the
+#    workspace controller is pointed at the app-private Documents directory under HOME.
+- id: agent-preset-registry
+  config:
+    default: standard
+    legacyEnabled: true
+- id: workspace-controller
+  config:
+    documentsDirectory: !!js "process.env.DSH_HARMONY_DOCUMENTS_DIR || process.env.HOME + '/Documents'"

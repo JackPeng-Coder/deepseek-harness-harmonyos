@@ -1,0 +1,170 @@
+# Build the unsigned DeepSeek Harness HarmonyOS HAP on GitHub Actions.
+#
+# Pipeline: ohpm install -> verify runtime lock -> collect payload (npm install + prune +
+# HarmonyOS transforms) -> host payload smoke (Node 24, --jitless compat mode) -> phone-viewport
+# browser smoke with a mock model (chat + write + in-process glob/grep) -> hvigor assembleHap ->
+# HAP static verification -> upload artifact.
+#
+# Signing material is never stored in the repository; the produced HAP is unsigned and must be
+# signed locally (DevEco automatic signing) before installing on a phone/tablet/2-in-1.
+name: harmonyos-hap
+
+on:
+  push:
+    branches: [harmonyos]
+    tags: ['harmonyos-v*']
+  pull_request:
+    paths:
+      - 'harmony/**'
+      - '.github/workflows/harmonyos.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: harmonyos-hap-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build unsigned HAP (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Node 24 (build scripts + host smoke)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Remember Node 24 bin directory
+        shell: bash
+        run: echo "NODE24_HOME=$(dirname "$(command -v node)")" >> "$GITHUB_ENV"
+
+      - name: JDK 17 (hvigor PackageHap)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: HarmonyOS Command Line Tools 6.1.1.280 (API 24)
+        id: ohos
+        uses: ErBWs/setup-ohos@v2
+        with:
+          version: 6.1.1.280
+          cache: true
+
+      - name: Export SDK / Node paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLED_NODE_HOME="$(dirname "${HOS_SDK_HOME}")/tool/node/bin"
+          test -x "${BUNDLED_NODE_HOME}/node"
+          echo "DEVECO_SDK_HOME=${HOS_SDK_HOME}" >> "$GITHUB_ENV"
+          echo "DEVECO_NODE_HOME=${BUNDLED_NODE_HOME}" >> "$GITHUB_ENV"
+          # setup-ohos prepends its own Node; put Node 24 back in front for build scripts and smoke.
+          echo "${NODE24_HOME}" >> "$GITHUB_PATH"
+          echo "SDK API: ${{ steps.ohos.outputs.api-version }} (${{ steps.ohos.outputs.sdk-version }})"
+          node -v
+          java -version
+          which hvigorw ohpm
+
+      - name: Guard - no committed signing material
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q '"signingConfigs": \[\]' harmony/build-profile.json5
+          ! find harmony -maxdepth 2 -name 'signing.*.local.json' | grep -q .
+
+      - name: ohpm install + verify runtime lock
+        working-directory: harmony
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if ohpm install --fetch_timeout 120000 --retry_times 5 --retry_interval 3000; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::ohpm install failed after 3 attempts"
+              exit 1
+            fi
+            echo "ohpm install failed (attempt $attempt), retrying in 10s..."
+            sleep 10
+          done
+          node scripts/verify-runtime.mjs
+
+      - name: Collect DeepSeek Harness payload (npm install + prune + transforms)
+        working-directory: harmony
+        env:
+          npm_config_fetch_retries: '5'
+          npm_config_fetch_retry_maxtimeout: '120000'
+        run: node scripts/collect-dsh.mjs --apply
+
+      - name: Host payload smoke (Node 24, --jitless compat mode)
+        working-directory: harmony
+        run: node scripts/smoke-node24.mjs
+
+      - name: Mobile browser smoke (390x844, mock model, chat + write + glob/grep)
+        working-directory: harmony
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --ignore-scripts
+          npx playwright-core install --with-deps chromium
+          node scripts/mobile-web-smoke.mjs
+
+      - name: Assemble unsigned HAP
+        working-directory: harmony
+        run: hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
+
+      - name: Verify HAP manifest, payload and native libraries
+        working-directory: harmony
+        run: node scripts/verify-hap.mjs
+
+      - name: Collect artifact
+        working-directory: harmony
+        shell: bash
+        run: |
+          set -euo pipefail
+          HAP=entry/build/default/outputs/default/entry-default-unsigned.hap
+          test -f "$HAP"
+          mkdir -p ../dist
+          cp "$HAP" ../dist/deepseek-harness-harmonyos-unsigned.hap
+          (cd ../dist && sha256sum deepseek-harness-harmonyos-unsigned.hap > deepseek-harness-harmonyos-unsigned.hap.sha256)
+          ls -lh ../dist
+
+      - name: Upload unsigned HAP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deepseek-harness-harmonyos-unsigned-hap-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish unsigned HAP on harmonyos-v* tags
+        if: startsWith(github.ref, 'refs/tags/harmonyos-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: DeepSeek Harness HarmonyOS ${{ github.ref_name }}
+          body: |
+            ## DeepSeek Harness HarmonyOS - unsigned HAP
+
+            Standalone, phone-first DeepSeek Harness (v0.4.1-alpha.1 baseline) for HarmonyOS phones,
+            tablets and 2-in-1 devices. In-process Node.js v24.2.0 (compat / jitless mode) + ArkWeb
+            official Web UI - no external server required.
+
+            **The attached HAP is unsigned.** Sign it with DevEco Studio (automatic signing for
+            `io.github.jackpengcoder.deepseekharness`) before installing. See `harmony/README.md` for details.
+
+            Verification in this workflow: runtime hash lock, host payload smoke in `--jitless` compat mode,
+            phone-viewport browser smoke (chat, write, in-process glob/grep), HAP static verification
+            (`phone, tablet, 2in1`, no restricted JIT ACL, manifest checksums), HAP SHA-256 checksum.
+          files: |
+            dist/*.hap
+            dist/*.sha256
+          generate_release_notes: true

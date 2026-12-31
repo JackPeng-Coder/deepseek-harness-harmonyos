@@ -1,0 +1,15 @@
+{
+  "apiType": "stageMode",
+  "buildOption": {
+    // libnode_bridge.so comes from @fellow99/node-bridge and libnode.so / libc++_shared.so
+    // come from @fellow99/node-runtime; hvigor merges them into the HAP.
+    "nativeLib": {
+      "collectAllLibs": true
+    }
+  },
+  "targets": [
+    {
+      "name": "default"
+    }
+  ]
+}

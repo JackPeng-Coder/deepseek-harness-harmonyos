@@ -1,0 +1,13 @@
+# Keep source and patches LF even on Windows (core.autocrlf=true would otherwise turn
+# *.patch into CRLF and break `git apply` against LF upstream files).
+*.patch text eol=lf
+*.ets text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.json5 text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.png binary
+*.hap binary

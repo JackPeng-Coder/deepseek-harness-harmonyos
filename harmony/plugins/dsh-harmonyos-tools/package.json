@@ -1,0 +1,13 @@
+{
+  "name": "@deepseek-ai/dsh-harmonyos-tools",
+  "version": "0.4.1-alpha.1",
+  "private": true,
+  "description": "In-process glob/grep tools for the HarmonyOS port (no external ripgrep binary or subprocess).",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT"
+}

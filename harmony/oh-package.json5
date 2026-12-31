@@ -1,0 +1,13 @@
+{
+  "modelVersion": "6.1.1",
+  "description": "DeepSeek Harness HarmonyOS: standalone DeepSeek Harness port for HarmonyOS phones, tablets and 2-in-1 devices",
+  "dependencies": {
+    // Runtime pair from the ohpm registry (https://ohpm.openharmony.cn):
+    //   @fellow99/node-bridge  - ArkTS API + NAPI loader (libnode_bridge.so)
+    //   @fellow99/node-runtime - Node.js v24.2.0 (libnode.so, arm64-v8a)
+    // Versions are pinned; scripts/verify-runtime.mjs checks their hashes against runtime.lock.json.
+    "@fellow99/node-bridge": "0.1.0",
+    "@fellow99/node-runtime": "24.2.0"
+  },
+  "devDependencies": {}
+}
