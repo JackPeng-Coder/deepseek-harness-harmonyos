@@ -178,7 +178,7 @@ node scripts/verify-hap.mjs
 | 检查 | 命令 | 结果 |
 | --- | --- | --- |
 | 运行时锁 | `node scripts/verify-runtime.mjs` | `@fellow99/node-bridge@0.1.0 + @fellow99/node-runtime@24.2.0`；`libnode.so` 126,809,264 B，SHA-256 与 `runtime.lock.json` 一致 |
-| 载荷装配 | `node scripts/collect-dsh.mjs --apply`（完整 npm install，非复用缓存） | 13,751 个文件 / 135.0 MB；裁剪 23,570 个文件 / 514.6 MB；7 项 HarmonyOS 变换全部生效 |
+| 载荷装配 | `node scripts/collect-dsh.mjs --apply`（完整 npm install，非复用缓存） | 13,751 个文件 / 135.0 MB（Windows 本机与 Linux CI 结果一致）；裁剪 23,570 个文件（Windows 514.6 MB / Linux CI 576.8 MB，后者含 241.5 MB LibreOffice Linux 包）；7 项 HarmonyOS 变换全部生效 |
 | Host 冒烟（手机默认 compat） | `node scripts/smoke-node24.mjs`（Node v24.2.0） | **17/17 通过**：ready marker、`ARK_SERVER_READY`、token 不出现在 stdout/server.log、401 拒绝、303 + HttpOnly/SameSite Cookie、Web UI 外壳/入口脚本/5 MB 客户端插件包、DSH profile 与 workspace 存储、manifest |
 | Host 冒烟（JIT 形态） | `node scripts/smoke-node24.mjs --jit` | **17/17 通过**（compat 层在 JIT 下自动跳过，原生 fetch 保持可用） |
 | 手机视口 Web 冒烟 | `node scripts/mobile-web-smoke.mjs`（Node v24.2.0 + Edge，390×844，DPR 2，触摸） | **19/19 通过**：加载/无横向溢出/标题/URL 去 token、添加 API Key、选中模型、侧边栏、文本对话、`write` 工具写文件、进程内 `glob` + `grep` 搜索、Shell 工具已禁用、会话持久化、默认工作区在沙箱内、无页面错误；截图与结果见 `docs/screenshots/` |
