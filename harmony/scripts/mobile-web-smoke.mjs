@@ -345,18 +345,30 @@ try {
     }
   }
   let homeText = await bodyText();
+  // Select the DeepSeek model when the fresh home did not auto-select one (the empty-state label
+  // differs between builds/locales, so click whenever no DeepSeek model is shown).
   const modelButton = page.locator('button[aria-label^="选择模型"]:visible, button[aria-label^="Select model"]:visible').first();
-  if (await modelButton.count() && /请选择模型|Select a model/i.test(await modelButton.innerText())) {
-    await modelButton.click({ force: true });
-    await page.waitForTimeout(900);
-    const modelOption = page.getByRole('menuitem').filter({ hasText: /DeepSeek/i }).first();
-    if (await modelOption.count()) {
-      await modelOption.click({ force: true });
-      await page.waitForTimeout(1500);
-      homeText = await bodyText();
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const buttonText = (await modelButton.count()) ? await modelButton.innerText().catch(() => '') : '';
+    if (/DeepSeek-V4/i.test(buttonText) || /DeepSeek-V4/i.test(homeText)) break;
+    if (await modelButton.count()) {
+      await modelButton.click({ force: true });
+      await page.waitForTimeout(900);
+      const modelOption = page.getByRole('menuitem').filter({ hasText: /DeepSeek/i }).first();
+      try {
+        await modelOption.waitFor({ state: 'visible', timeout: 6000 });
+        await modelOption.click({ force: true });
+      } catch {
+        await page.keyboard.press('Escape').catch(() => {});
+      }
+      await page.waitForTimeout(1600);
+    } else {
+      await page.waitForTimeout(1000);
     }
+    homeText = await bodyText();
   }
-  check(/DeepSeek-V4\.1|DeepSeek/.test(homeText) && /探索未至之境/.test(homeText), 'home screen with model selected', homeText.slice(0, 140));
+  const modelSelected = /DeepSeek-V4/i.test(homeText);
+  check(modelSelected && /探索未至之境/.test(homeText), 'home screen with model selected', homeText.slice(0, 180));
   const homeShot = path.join(outDir, 'mobile-home.png');
   await page.screenshot({ path: homeShot });
   console.log(`  screenshot: ${homeShot}`);
@@ -379,7 +391,14 @@ try {
   // 4. Text chat turn.
   await sendMessage('你好，请介绍一下你自己');
   const chatOk = await waitForText('MOCK_OK');
-  check(chatOk, 'chat reply rendered on phone', chatOk ? 'MOCK_OK' : (await bodyText()).slice(0, 200));
+  if (!chatOk) {
+    const detailButton = page.getByRole('button', { name: /详情|Details/i }).last();
+    if (await detailButton.count()) {
+      await detailButton.click({ force: true }).catch(() => {});
+      await page.waitForTimeout(700);
+    }
+  }
+  check(chatOk, 'chat reply rendered on phone', chatOk ? 'MOCK_OK' : (await bodyText()).slice(0, 420));
   await page.waitForTimeout(1200);
   const chatViewport = await overflow();
   check(chatViewport.scrollWidth <= chatViewport.clientWidth + 1, 'chat screen has no horizontal overflow', `${chatViewport.scrollWidth} <= ${chatViewport.clientWidth}`);
