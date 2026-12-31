@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T05:09:13.081Z",
+  "at": "2026-12-31T05:18:40.286Z",
   "hostNode": "v24.2.0",
   "mode": "compat (--jitless --expose-internals)",
   "viewport": {
@@ -10,7 +10,7 @@
     "bodyScrollWidth": 390
   },
   "title": "DeepSeek Harness",
-  "finalUrl": "http://127.0.0.1:2163/",
+  "finalUrl": "http://127.0.0.1:7949/",
   "model": "DeepSeek-V4.1-Flash",
   "mock": {
     "requests": 6,

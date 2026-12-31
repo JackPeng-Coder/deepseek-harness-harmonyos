@@ -124,6 +124,7 @@ const required = [
   'node_modules/@deepseek-ai/dsh-harmonyos-tools/package.json',
   'node_modules/@deepseek-ai/dsh-harmonyos-tools/lib/index.js',
   'node_modules/node-addon-require-builtin/lib/index.js',
+  'node_modules/@deepseek-ai/node-addon-system/lib/flock.js',
 ];
 for (const rel of required) check(relNames.has(rel), `payload contains ${rel}`);
 
@@ -151,6 +152,8 @@ check(!/id: tool-bash\r?\n\s+name: '@deepseek-ai\/dsh-tool-bash'\r?\n\s+disabled
   'standard preset disables shell tools');
 const shim = readEntry(`${PREFIX}node_modules/node-addon-require-builtin/lib/index.js`).toString('utf8');
 check(shim.includes('require(moduleId)') && !shim.includes('.node'), 'node-addon-require-builtin replaced by JS --expose-internals shim');
+const flock = readEntry(`${PREFIX}node_modules/@deepseek-ai/node-addon-system/lib/flock.js`).toString('utf8');
+check(flock.includes('tryLockExclusive') && !flock.includes('system.node'), 'native flock replaced by single-process JS shim');
 const overlay = readEntry(`${PREFIX}harmony.patch.yml`).toString('utf8');
 check(overlay.includes('default: standard') && overlay.includes('documentsDirectory') && overlay.includes('mode: danger-full-access') && overlay.includes('policy: never'),
   'HarmonyOS overlay selects standard preset, sandbox Documents dir and app-sandbox permission mode');

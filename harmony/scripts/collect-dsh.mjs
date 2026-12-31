@@ -219,6 +219,13 @@ function applyTransforms(stageDir) {
     path.join(addonDir, 'lib', 'index.js'));
   transforms.push('node-addon-require-builtin -> JS --expose-internals shim');
 
+  // 1b. Native POSIX flock -> single-process no-op (one in-process DSH runtime per app).
+  const systemDir = path.join(nm, '@deepseek-ai', 'node-addon-system');
+  if (!existsSync(systemDir)) throw new Error('missing @deepseek-ai/node-addon-system in installed payload');
+  cpSync(path.join(payloadSrc, 'overrides', 'node-addon-system', 'lib', 'flock.js'),
+    path.join(systemDir, 'lib', 'flock.js'));
+  transforms.push('node-addon-system/lib/flock.js -> single-process JS replacement');
+
   // 2. Remove CUA rows (native Windows/macOS providers are not usable in the HarmonyOS sandbox).
   cpSync(path.join(payloadSrc, 'overrides', 'cua.patch.yml'),
     path.join(nm, '@deepseek-ai', 'dsh-web-app', 'cua.patch.yml'));
@@ -307,6 +314,7 @@ function writeManifest(stageDir, transforms) {
     'node_modules/@deepseek-ai/dsh-web-app/presets/ptc.patch.yml',
     'node_modules/@deepseek-ai/dsh-harmonyos-tools/lib/index.js',
     'node_modules/node-addon-require-builtin/lib/index.js',
+    'node_modules/@deepseek-ai/node-addon-system/lib/flock.js',
   ].map((rel) => {
     const abs = path.join(stageDir, ...rel.split('/'));
     if (!existsSync(abs)) throw new Error(`manifest critical file missing: ${rel}`);

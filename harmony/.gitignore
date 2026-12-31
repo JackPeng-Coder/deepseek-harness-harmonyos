@@ -9,6 +9,8 @@ entry/src/main/resources/resfile/dsh/.collect-stage-*
 !plugins/dsh-harmonyos-tools/lib/**
 !payload/overrides/node-addon-require-builtin/lib/
 !payload/overrides/node-addon-require-builtin/lib/**
+!payload/overrides/node-addon-system/lib/
+!payload/overrides/node-addon-system/lib/**
 !payload/lib/
 !payload/lib/**
 

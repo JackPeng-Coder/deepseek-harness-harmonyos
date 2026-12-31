@@ -26,7 +26,7 @@ DeepSeek Harness 的 Web UI 本身已经具备窄屏布局（抽屉侧边栏、�
 | --- | --- |
 | 进程内 Node 运行时 | `@fellow99/node-runtime@24.2.0`（`libnode.so`，ABI 137）+ `@fellow99/node-bridge@0.1.0`，由 ArkTS `NodeRuntime.start()` 在应用进程内启动；服务只监听 `127.0.0.1` 的随机端口 |
 | 无 JIT 权限的 compat 形态 | HarmonyOS 沙箱默认没有可写可执行页；`--jitless` 下 `WebAssembly` 不存在，Node 24.2 自带 undici 的 WASM llhttp 会报 `WebAssembly is not defined`。载荷内的 `jitless/` 在导入 DSH 前封印 `node:http/https` 的惰性 undici getter，并用 `node:http/https` 实现纯 JS 的 `fetch` / `Headers` / `Request` / `Response` / `FormData` / `Blob` / `File` 垫片 |
-| 无原生插件依赖 | 上游 `dsh-app-boot` 通过原生 N-API 插件 `node-addon-require-builtin` 访问 Node 内部 ESM/CJS 加载器。鸿蒙无法加载 glibc 原生插件，本移植把它替换为纯 JS 实现，并让 Node 以 `--expose-internals` 启动 |
+| 无原生插件依赖 | 上游 `dsh-app-boot` 通过原生 N-API 插件 `node-addon-require-builtin` 访问 Node 内部 ESM/CJS 加载器，会话持久化又通过 `@deepseek-ai/node-addon-system/flock` 加载 POSIX 原生 `flock`。鸿蒙无法加载 glibc/musl 原生插件：前者替换为纯 JS 实现并让 Node 以 `--expose-internals` 启动；后者替换为单进程 no-op（每个鸿蒙应用只有一个进程内 DSH 运行时，进程内写声明已互斥） |
 | 默认 Agent 模式改为直调工具 | 上游默认 preset 是 `ptc`，其 `run_code` 工具会为每个会话**启动子 Node 进程**；鸿蒙应用沙箱不能 fork/exec 外部二进制。`harmony.patch.yml` 把默认模式改为 `standard`，模型直接调用 `write` / `read` / `edit` / `apply_patch` / `glob` / `grep` 等进程内工具；PTC preset 在载荷中标记为 `availability: hidden` |
 | 禁用不可用的 Shell 工具 | `standard` preset 中 `bash` / `pwsh` 在鸿蒙载荷里被禁用，避免模型调用必然失败的 PTY/子进程能力 |
 | 进程内 `glob` / `grep` | 上游搜索依赖随包的 `ripgrep` 外部二进制。本移植附带 `@deepseek-ai/dsh-harmonyos-tools`（`harmony/plugins/dsh-harmonyos-tools`），用 Node `fs` 实现同名 `glob`、`grep` 工具（跳过 `.git` / `node_modules`，有界遍历与结果上限），无需任何子进程 |
@@ -106,6 +106,7 @@ harmony/
 2. 裁剪宿主原生/平台包与开发文件：LibreOffice、CUA Windows、node-pty、sherpa-onnx、sharp 平台包、ripgrep 二进制、koffi 平台包、source map、`.d.ts`、`src` 等；
 3. 应用 HarmonyOS 变换：
    - `node-addon-require-builtin` → `--expose-internals` JS 垫片；
+   - `@deepseek-ai/node-addon-system/lib/flock.js` → 单进程 JS 实现（不加载原生 flock）；
    - `dsh-web-app/cua.patch.yml` → `[]`（移除 CUA 行）；
    - `presets/ptc.patch.yml` → `availability: hidden`；
    - `presets/standard.patch.yml` → 禁用 `tool-bash` / `tool-pwsh`，把 `tool-fs-search` 替换为 `@deepseek-ai/dsh-harmonyos-tools`；
@@ -177,12 +178,12 @@ node scripts/verify-hap.mjs
 | 检查 | 命令 | 结果 |
 | --- | --- | --- |
 | 运行时锁 | `node scripts/verify-runtime.mjs` | `@fellow99/node-bridge@0.1.0 + @fellow99/node-runtime@24.2.0`；`libnode.so` 126,809,264 B，SHA-256 与 `runtime.lock.json` 一致 |
-| 载荷装配 | `node scripts/collect-dsh.mjs --apply`（完整 npm install，非复用缓存） | 13,751 个文件 / 135.0 MB；裁剪 23,570 个文件 / 514.6 MB；6 项 HarmonyOS 变换全部生效 |
+| 载荷装配 | `node scripts/collect-dsh.mjs --apply`（完整 npm install，非复用缓存） | 13,751 个文件 / 135.0 MB；裁剪 23,570 个文件 / 514.6 MB；7 项 HarmonyOS 变换全部生效 |
 | Host 冒烟（手机默认 compat） | `node scripts/smoke-node24.mjs`（Node v24.2.0） | **17/17 通过**：ready marker、`ARK_SERVER_READY`、token 不出现在 stdout/server.log、401 拒绝、303 + HttpOnly/SameSite Cookie、Web UI 外壳/入口脚本/5 MB 客户端插件包、DSH profile 与 workspace 存储、manifest |
 | Host 冒烟（JIT 形态） | `node scripts/smoke-node24.mjs --jit` | **17/17 通过**（compat 层在 JIT 下自动跳过，原生 fetch 保持可用） |
 | 手机视口 Web 冒烟 | `node scripts/mobile-web-smoke.mjs`（Node v24.2.0 + Edge，390×844，DPR 2，触摸） | **19/19 通过**：加载/无横向溢出/标题/URL 去 token、添加 API Key、选中模型、侧边栏、文本对话、`write` 工具写文件、进程内 `glob` + `grep` 搜索、Shell 工具已禁用、会话持久化、默认工作区在沙箱内、无页面错误；截图与结果见 `docs/screenshots/` |
-| HarmonyOS 构建 | `hvigorw.bat assembleHap ... --no-daemon` | `BUILD SUCCESSFUL in 38 s 657 ms`，产出未签名 HAP **182.0 MiB**（190,848,270 B，13,700 个 ZIP 条目，SHA-256 `554fc7e8c2ea695a…`） |
-| HAP 静态检查 | `node scripts/verify-hap.mjs` | **通过**：bundleName、版本、`deviceTypes = ['phone','tablet','2in1']`、无受限 JIT ACL、4 个 arm64 原生库且 `libnode.so` 哈希与锁一致、13,684 个载荷文件、manifest 12 项关键 SHA-256 与 HAP 内文件一致、CUA 置空、PTC 隐藏、standard preset 使用进程内搜索并禁用 Shell、无外来原生二进制 |
+| HarmonyOS 构建 | `hvigorw.bat assembleHap ... --no-daemon` | `BUILD SUCCESSFUL in 37 s 369 ms`，产出未签名 HAP **182.0 MiB**（190,846,910 B，13,700 个 ZIP 条目，SHA-256 `d0167f777c83df5f…`） |
+| HAP 静态检查 | `node scripts/verify-hap.mjs` | **通过**：bundleName、版本、`deviceTypes = ['phone','tablet','2in1']`、无受限 JIT ACL、4 个 arm64 原生库且 `libnode.so` 哈希与锁一致、13,684 个载荷文件、manifest 13 项关键 SHA-256 与 HAP 内文件一致、CUA 置空、PTC 隐藏、standard preset 使用进程内搜索并禁用 Shell、JS internals/flock 垫片生效、无外来原生二进制 |
 
 移动 Web 冒烟覆盖的真实链路：ArkWeb 等价浏览器打开一次性 token URL → 服务端 303 换取 Cookie → 官方 Web UI 挂载 → 添加 mock API Key → 模型自动选择 → 发送消息 → `write` 写入 `<filesDir>/Documents/deepseek-harness/default-workspace/harmony-note.txt` → 进程内 `glob` 找到该文件 → 进程内 `grep` 命中内容 → 会话写入 `<filesDir>/dsh/sessions/`。结果摘要见 [docs/screenshots/mobile-smoke.json](docs/screenshots/mobile-smoke.json)。
 
